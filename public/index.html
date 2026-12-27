@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tomato dispatch</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><h1>Tomato dispatch</h1><a href="/docs">API docs</a></header>
+  <main>
+    <section class="controls">
+      <p>Follow one order from the kitchen to the door. Press the next step each time.</p>
+      <label>Webhook secret <input id="secret" value="whsec_aiopen_r2_test"></label>
+      <button id="next">Place order</button>
+      <button id="ask" class="plain" disabled>Ask where my order is</button>
+      <p id="msg" role="status"></p>
+    </section>
+    <section>
+      <svg id="map" viewBox="0 0 400 300" role="img" aria-label="Rider, restaurant and customer positions">
+        <path class="road" d="M0 150H400M200 0V300M0 60H400M0 240H400M80 0V300M320 0V300"/>
+        <g id="shop"><rect x="-9" y="-9" width="18" height="18"/><text y="28">Kitchen</text></g>
+        <g id="home"><path d="M-11 9V-2L0-12 11-2V9Z"/><text y="26">Customer</text></g>
+        <g id="rider"><circle r="9"/><text y="-15">Rider</text></g>
+      </svg>
+      <dl><div><dt>Status</dt><dd id="status">No order yet</dd></div><div><dt>ETA</dt><dd id="eta">–</dd></div></dl>
+      <ol id="log"></ol>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
