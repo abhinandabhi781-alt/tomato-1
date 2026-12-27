@@ -84,12 +84,38 @@ No passwords are hardcoded in the database by default. Use any of these to test:
 
 ## Deployment
 
-This app requires **one persistent Node.js process** (SQLite + in-memory geo grid + SSE + background worker), so deploy using the included `Dockerfile` on a container host with a persistent volume mounted at `/data` (e.g., **Render**, **Railway**, or **Fly.io**):
+This app requires **one persistent Node.js process** (SQLite + in-memory geo grid + SSE + background worker), so deploy using the included `Dockerfile` on a container host with a single instance (e.g., **Render**, **Railway**, or **Fly.io**).
 
-- Set `DB_PATH=/data/tomato.db` (already set in `Dockerfile`)
-- Set strong `JWT_SECRET` and `WEBHOOK_SECRET`
-- Set `EVAL_HOOKS=true` only if you want the public demo UI on `/` to be interactive
-- Optionally set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ANTHROPIC_API_KEY`
+### Render (recommended — Blueprint included)
+
+This repo includes [render.yaml](render.yaml) configured for a single-instance Docker web service with `/health` check:
+
+1. Push this repo to GitHub (public).
+2. In Render, click **New +** → **Blueprint** (or **Web Service**) and select your repository.
+3. Configure these environment variables in Render:
+
+| Variable | Value on Render | Notes |
+| --- | --- | --- |
+| `PORT` | `3000` | Matches `EXPOSE 3000` in `Dockerfile` (Render also injects `PORT`) |
+| `DB_PATH` | `/data/tomato.db` | Matches `/data` created in `Dockerfile` (attach a persistent disk at `/data` on paid plans to persist across restarts) |
+| `JWT_SECRET` | Auto-generated (`generateValue: true`) | Long random secret so tokens stay valid across restarts |
+| `WEBHOOK_SECRET` | Prompted (`sync: false`) | Set a strong secret in the Render dashboard (use `whsec_aiopen_r2_test` only if you want the demo UI input default to work as-is) |
+| `EVAL_HOOKS` | `true` | Enables `/api/eval/actors` so the interactive demo UI on `/` works |
+| `OFFER_TTL_MS` | `30000` | Optional tuning |
+| `OFFLINE_MS` | `60000` | Optional tuning |
+| `RADIUS_KM` | `5` | Optional tuning |
+| `RIDER_SPEED_KMH` | `20` | Optional tuning |
+| `SUPPORT_MODEL` | `claude-haiku-5-5` | Optional; used only if `ANTHROPIC_API_KEY` is set |
+| `ADMIN_EMAIL` | Optional (`sync: false`) | Set if you want an admin account for `GET /api/ops/delays` |
+| `ADMIN_PASSWORD` | Optional (`sync: false`) | Password for the admin account |
+| `ANTHROPIC_API_KEY` | Optional (`sync: false`) | Leave blank to use templated grounded support answers |
+
+4. After deploy, verify in an incognito window:
+   - `GET /health` → `{"ok":true}`
+   - `GET /` → demo flow works end-to-end
+   - `GET /docs` → API docs load with styling
+
+> **Free tier note:** Render's free plan does not include a persistent disk, so `/data/tomato.db` resets on redeploy/sleep. The demo flow on `/` still works because **Place order** creates fresh actors. For persistent SQLite storage across restarts, attach a persistent volume at `/data` (Render paid disk, Railway, or Fly.io).
 
 ## AI Usage Log
 

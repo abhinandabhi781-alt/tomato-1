@@ -1,0 +1,37 @@
+# Render Blueprint for Tomato Dispatch
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: tomato-dispatch
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "3000"
+      - key: DB_PATH
+        value: /data/tomato.db
+      - key: JWT_SECRET
+        generateValue: true
+      - key: WEBHOOK_SECRET
+        sync: false
+      - key: EVAL_HOOKS
+        value: "true"
+      - key: OFFER_TTL_MS
+        value: "30000"
+      - key: OFFLINE_MS
+        value: "60000"
+      - key: RADIUS_KM
+        value: "5"
+      - key: RIDER_SPEED_KMH
+        value: "20"
+      - key: SUPPORT_MODEL
+        value: claude-haiku-5-5
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
